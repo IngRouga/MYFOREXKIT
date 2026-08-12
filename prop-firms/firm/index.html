@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="firm-title">Prop Firm — MyForexKit</title>
+<meta name="description" id="firm-meta-desc" content="Compare funded trading programs, rules, pricing and trading conditions on MyForexKit.">
+<link rel="canonical" id="firm-canonical" href="https://myforexkit.com/prop-firms/firm/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" id="firm-og-title" content="Prop Firm — MyForexKit">
+<meta property="og:description" id="firm-og-desc" content="Compare funded trading programs, rules, pricing and trading conditions on MyForexKit.">
+<meta property="og:url" id="firm-og-url" content="https://myforexkit.com/prop-firms/firm/index.html">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/styles.css">
+</head>
+<body>
+<div id="mfk-header"></div>
+
+<div id="firm-content" style="display:none;">
+  <section class="firm-hero">
+    <div class="container">
+      <p class="breadcrumb">
+        <a href="../../index.html" data-i18n="breadcrumb_home">Home</a> /
+        <a href="../index.html" data-i18n="propfirms_eyebrow">Prop Firms</a> /
+        <span id="firm-breadcrumb-name"></span>
+      </p>
+      <div class="firm-hero-top">
+        <div id="firm-logo-slot"></div>
+        <div>
+          <h1 id="firm-name-h1"></h1>
+          <div id="firm-score-slot"></div>
+        </div>
+      </div>
+      <p class="firm-hero-desc" id="firm-description"></p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="firm-layout">
+      <div>
+        <div class="firm-section">
+          <h2 data-i18n="firm_overview">Overview</h2>
+          <div class="firm-fact-grid" id="firm-overview-grid"></div>
+        </div>
+
+        <div class="firm-section">
+          <h2 data-i18n="firm_pricing">Pricing</h2>
+          <div class="firm-fact-grid" id="firm-pricing-grid"></div>
+        </div>
+
+        <div class="firm-section">
+          <h2 data-i18n="firm_trading_rules">Trading Rules</h2>
+          <div class="firm-fact-grid" id="firm-rules-grid"></div>
+        </div>
+
+        <div class="firm-section">
+          <div class="firm-pros-cons">
+            <div>
+              <h2 data-i18n="firm_pros">Pros</h2>
+              <ul id="firm-pros-list"></ul>
+            </div>
+            <div>
+              <h2 data-i18n="firm_cons">Cons</h2>
+              <ul id="firm-cons-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="firm-section">
+          <h2 data-i18n="firm_faq">FAQ</h2>
+          <div id="firm-faq-list"></div>
+        </div>
+
+        <p class="pf-updated" id="firm-last-updated" style="margin-bottom:8px;"></p>
+        <p class="affiliate-note" data-i18n="affiliate_note">Some links on MyForexKit are affiliate links. If you purchase through one of these links, we may earn a commission at no additional cost to you.</p>
+      </div>
+
+      <aside class="firm-sidebar">
+        <div id="firm-sidebar-score"></div>
+        <p id="firm-sidebar-desc" style="font-size:13.5px; color:rgba(255,255,255,0.7); margin-top:10px; line-height:1.6;"></p>
+        <a href="#" id="firm-cta" class="btn btn-calc" target="_blank" rel="nofollow sponsored noopener"></a>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div id="firm-not-found" class="firm-not-found" style="display:none;">
+  <div class="container">
+    <h1 data-i18n="firm_not_found_title">Prop firm not found</h1>
+    <p style="color:var(--slate); margin:12px 0 24px;" data-i18n="firm_not_found_body">This prop firm page doesn't exist or has been moved.</p>
+    <a href="../index.html" class="btn btn-primary" data-i18n="firm_back_link">Back to Prop Firms</a>
+  </div>
+</div>
+
+<div id="mfk-footer"></div>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/auth.js"></script>
+<script src="../../js/components.js"></script>
+<script src="../../js/prop-firms-data.js"></script>
+<script src="../../js/prop-firms-firm.js"></script>
+<script>
+MFKComponents.mount("../../");
+MFKPropFirmsFirm.init({ root: "../../" });
+</script>
+</body>
+</html>

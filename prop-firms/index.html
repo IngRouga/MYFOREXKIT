@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Compare Prop Firms — MyForexKit</title>
-<meta name="description" content="Compare funded trading accounts by account size, challenge type and platform.">
+<meta name="description" content="Compare funded trading programs, rules, pricing and trading conditions in one place.">
+<link rel="canonical" href="https://myforexkit.com/prop-firms/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Compare Prop Firms — MyForexKit">
+<meta property="og:description" content="Compare funded trading programs, rules, pricing and trading conditions in one place.">
+<meta property="og:url" content="https://myforexkit.com/prop-firms/index.html">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/styles.css">
 </head>
@@ -15,52 +20,102 @@
   <div class="container">
     <p class="breadcrumb"><a href="../index.html" data-i18n="breadcrumb_home">Home</a> / <span data-i18n="propfirms_eyebrow">Prop Firms</span></p>
     <span class="eyebrow" data-i18n="propfirms_eyebrow">Prop firms</span>
-    <h1 data-i18n="propfirms_h1">Compare funded trading accounts.</h1>
-    <p data-i18n="propfirms_sub">Filter by account size, challenge type and platform.</p>
+    <h1 data-i18n="propfirms_h1">Compare Prop Firms</h1>
+    <p data-i18n="propfirms_sub">Compare funded trading programs, rules, pricing and trading conditions in one place.</p>
   </div>
 </section>
 
 <section>
-  <div class="container" style="padding:44px 0 96px;">
-    <div class="propfirm-filters">
-      <select id="filter-size">
-        <option value="" data-i18n="filter_size">Account size</option>
-        <option value="10k">$10,000</option>
-        <option value="25k">$25,000</option>
-        <option value="50k">$50,000</option>
-        <option value="100k">$100,000</option>
-        <option value="200k">$200,000</option>
-      </select>
-      <select id="filter-challenge">
-        <option value="" data-i18n="filter_challenge">Challenge type</option>
-        <option value="1step">1-step</option>
-        <option value="2step">2-step</option>
-        <option value="instant">Instant funding</option>
-      </select>
-      <select id="filter-platform">
-        <option value="" data-i18n="filter_platform">Platform</option>
-        <option value="mt4">MetaTrader 4</option>
-        <option value="mt5">MetaTrader 5</option>
-        <option value="ctrader">cTrader</option>
-      </select>
-    </div>
+  <div class="container" style="padding:36px 0 140px;">
 
-    <div class="empty-state">
-      <div class="icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="10" width="4" height="10" stroke="#fff" stroke-width="1.8"/><rect x="10" y="5" width="4" height="15" stroke="#fff" stroke-width="1.8"/><rect x="17" y="13" width="4" height="7" stroke="#fff" stroke-width="1.8"/></svg>
+    <div class="propfirm-toolbar">
+      <div class="propfirm-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#8B93A5" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="#8B93A5" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="pf-search" data-i18n-placeholder="propfirms_search_placeholder" placeholder="Search by name, platform, challenge type…" aria-label="Search prop firms">
       </div>
-      <h3 data-i18n="propfirms_empty_title">Live comparisons coming soon</h3>
-      <p data-i18n="propfirms_empty_body">We only publish verified, up-to-date prop firm terms — nothing invented. This page will populate once real, current data is connected.</p>
+      <div class="propfirm-sort">
+        <label for="pf-sort" data-i18n="sort_label">Sort by</label>
+        <select id="pf-sort">
+          <option value="recommended" data-i18n="sort_recommended">Recommended</option>
+          <option value="rating" data-i18n="sort_rating">Rating</option>
+          <option value="price" data-i18n="sort_price">Price</option>
+          <option value="name" data-i18n="sort_name">Name</option>
+          <option value="updated" data-i18n="sort_updated">Recently Updated</option>
+        </select>
+      </div>
     </div>
 
-    <p class="affiliate-note" data-i18n="affiliate_note">Some links to prop firms are affiliate links. MyForexKit may earn a commission at no extra cost to you. This never affects our comparisons.</p>
+    <div class="propfirm-filters">
+      <select id="filter-size" aria-label="Account size">
+        <option value="" data-i18n="filter_all">All</option>
+      </select>
+      <select id="filter-platform" aria-label="Platform">
+        <option value="" data-i18n="filter_all">All</option>
+      </select>
+      <select id="filter-challenge" aria-label="Challenge type">
+        <option value="" data-i18n="filter_all">All</option>
+      </select>
+      <select id="filter-profitsplit" aria-label="Profit split">
+        <option value="" data-i18n="filter_all">All</option>
+        <option value="70">70%+</option>
+        <option value="80">80%+</option>
+        <option value="90">90%+</option>
+      </select>
+      <select id="filter-price" aria-label="Price">
+        <option value="" data-i18n="filter_all">All</option>
+        <option value="100">$100 max</option>
+        <option value="200">$200 max</option>
+        <option value="500">$500 max</option>
+      </select>
+      <button type="button" class="btn-clear-filters" id="pf-clear" data-i18n="btn_clear_filters">Clear Filters</button>
+    </div>
+
+    <div class="propfirm-results-row">
+      <div class="propfirm-stats">
+        <span><strong id="pf-total-count">0</strong> <span data-i18n="stat_total_firms">Prop Firms</span></span>
+        <span><strong id="pf-result-count">0</strong> <span data-i18n="stat_results">Results</span></span>
+      </div>
+    </div>
+
+    <div class="propfirm-grid" id="pf-grid"></div>
+
+    <div class="empty-state" id="pf-empty" style="display:none;">
+      <div class="icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#fff" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h3 data-i18n="propfirms_no_results_title">No prop firms match your filters</h3>
+      <p data-i18n="propfirms_no_results_body">Try a different search term or clear your filters.</p>
+    </div>
+
+    <p class="affiliate-note" data-i18n="affiliate_note">Some links on MyForexKit are affiliate links. If you purchase through one of these links, we may earn a commission at no additional cost to you.</p>
   </div>
 </section>
+
+<div class="compare-tray" id="pf-compare-tray">
+  <div class="compare-tray-chips" id="pf-compare-chips"></div>
+  <button type="button" class="btn btn-calc" id="pf-compare-btn" data-i18n="btn_compare_selected">Compare Selected</button>
+</div>
+
+<div class="compare-overlay" id="pf-compare-overlay">
+  <div class="compare-modal">
+    <button type="button" class="compare-modal-close" id="pf-compare-close" aria-label="Close">✕</button>
+    <h3 data-i18n="compare_table_title">Comparison</h3>
+    <div class="compare-table-wrap">
+      <table class="compare-table" id="pf-compare-table"></table>
+    </div>
+  </div>
+</div>
 
 <div id="mfk-footer"></div>
 <script src="../js/i18n.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/components.js"></script>
-<script>MFKComponents.mount("../");</script>
+<script src="../js/prop-firms-data.js"></script>
+<script src="../js/prop-firms-filters.js"></script>
+<script src="../js/prop-firms.js"></script>
+<script>
+MFKComponents.mount("../");
+MFKPropFirms.init({ root: "../" });
+</script>
 </body>
 </html>
