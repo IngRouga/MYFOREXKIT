@@ -34,9 +34,15 @@
     function money(n) {
       return n == null ? null : "$" + n.toLocaleString("en-US");
     }
-    function fact(label, value) {
+    function fact(label, value, extraClass) {
       const v = value == null || value === "" ? `<span class="v pending">${t("data_pending")}</span>` : `<span class="v">${value}</span>`;
-      return `<div class="firm-fact"><div class="l">${label}</div>${v}</div>`;
+      return `<div class="firm-fact${extraClass ? " " + extraClass : ""}"><div class="l">${label}</div>${v}</div>`;
+    }
+    function badgeFact(label, items) {
+      const body = Array.isArray(items) && items.length
+        ? `<div class="pf-badge-list">${items.map((i) => `<span class="pf-badge">${i}</span>`).join("")}</div>`
+        : `<span class="v pending">${t("data_pending")}</span>`;
+      return `<div class="firm-fact"><div class="l">${label}</div>${body}</div>`;
     }
     function boolText(v) {
       if (v === null || v === undefined) return null;
@@ -55,28 +61,25 @@
       document.getElementById("firm-logo-slot").innerHTML = firm.logo
         ? `<div class="pf-logo"><img src="${firm.logo}" alt="${firm.name} logo"></div>`
         : `<div class="pf-logo">${initials(firm.name)}</div>`;
-      const scoreHtml = typeof firm.rating === "number"
-        ? `<span class="pf-score">★ ${firm.rating.toFixed(1)} <span style="opacity:.7; font-weight:600;">${t("score_label")}</span></span>`
-        : `<span class="pf-badge-pending">${t("score_label")}: ${t("score_coming_soon")}</span>`;
-      document.getElementById("firm-score-slot").innerHTML = scoreHtml;
 
       // Overview
       document.getElementById("firm-overview-grid").innerHTML = [
-        fact(t("firm_challenge_models"), Array.isArray(firm.challengeModels) && firm.challengeModels.length ? firm.challengeModels.join(", ") : null),
+        badgeFact(t("firm_challenge_models"), firm.challengeModels),
         fact(t("filter_size"), Array.isArray(firm.accountSizes) && firm.accountSizes.length ? firm.accountSizes.map(money).join(" · ") : null),
         fact(t("firm_platforms"), Array.isArray(firm.platforms) && firm.platforms.length ? firm.platforms.join(", ") : null),
         fact(t("firm_payout_frequency"), firm.payoutFrequency),
         fact(t("firm_country_restrictions"), firm.countryRestrictions),
       ].join("");
 
-      // Pricing — startingPriceDisplay (e.g. "From €79") takes priority over the
+      // Pricing — startingPriceDisplay (e.g. "€79") takes priority over the
       // numeric challengePrice, since the challenge fee currency isn't always USD.
+      // Shown as a visually prominent highlight card with its variance note.
       const priceDisplay = firm.startingPriceDisplay || money(firm.challengePrice);
       const priceWithNote = priceDisplay && firm.pricingNote
-        ? `${priceDisplay}<br><span style="font-size:11.5px; font-weight:600; color:var(--slate-light);">${firm.pricingNote}</span>`
+        ? `${priceDisplay}<span class="price-note">${firm.pricingNote}</span>`
         : priceDisplay;
       document.getElementById("firm-pricing-grid").innerHTML = [
-        fact(t("starting_price_label"), priceWithNote),
+        fact(t("starting_price_label"), priceWithNote, "price-highlight"),
         fact(t("firm_profit_target"), firm.profitTarget),
         fact(t("firm_daily_drawdown"), firm.dailyDrawdown),
         fact(t("firm_max_drawdown"), firm.maximumDrawdown),
@@ -109,23 +112,32 @@
 
       document.getElementById("firm-last-updated").textContent = `${t("label_last_updated")}: ${firm.lastUpdated || t("data_pending")}`;
 
-      // Sidebar
-      document.getElementById("firm-sidebar-score").innerHTML = scoreHtml;
-      document.getElementById("firm-sidebar-desc").textContent = firm.description || t("data_pending");
-      const cta = document.getElementById("firm-cta");
-      cta.textContent = `${t("btn_visit_prefix")} ${firm.name}`;
-      if (firm.affiliateLink) {
-        cta.href = firm.affiliateLink;
-        cta.style.opacity = "";
-        cta.style.pointerEvents = "";
-        cta.removeAttribute("aria-disabled");
-      } else {
-        cta.href = "#";
-        cta.style.opacity = "0.5";
-        cta.style.pointerEvents = "none";
-        cta.setAttribute("aria-disabled", "true");
-        cta.textContent = t("data_pending");
+      // Sidebar — company summary card (no rating/score shown anywhere)
+      document.getElementById("firm-sidebar-name").textContent = firm.name;
+      document.getElementById("firm-sidebar-founded").textContent = firm.founded || t("data_pending");
+      document.getElementById("firm-sidebar-hq").textContent = firm.headquartersLocation || t("data_pending");
+      document.getElementById("firm-sidebar-countries").textContent = firm.countryRestrictions
+        ? firm.countryRestrictions + (firm.countryRestrictionsNote ? "*" : "")
+        : t("data_pending");
+      document.getElementById("firm-sidebar-countries-note").textContent = firm.countryRestrictionsNote ? `*${firm.countryRestrictionsNote}` : "";
+
+      function setCta(el, label) {
+        if (firm.affiliateLink) {
+          el.textContent = label;
+          el.href = firm.affiliateLink;
+          el.style.opacity = "";
+          el.style.pointerEvents = "";
+          el.removeAttribute("aria-disabled");
+        } else {
+          el.href = "#";
+          el.style.opacity = "0.5";
+          el.style.pointerEvents = "none";
+          el.setAttribute("aria-disabled", "true");
+          el.textContent = t("data_pending");
+        }
       }
+      setCta(document.getElementById("firm-cta"), t("btn_start_challenge").replace("{name}", firm.name));
+      setCta(document.getElementById("firm-cta-secondary"), t("firm_official_website"));
 
       // SEO
       const title = `${firm.name} — ${t("propfirms_h1")} | MyForexKit`;
@@ -149,6 +161,8 @@
       const data = { "@context": "https://schema.org", "@type": "FinancialService", name: firm.name, url: canonical, description: desc };
       if (firm.officialWebsite) data.sameAs = [firm.officialWebsite];
       if (firm.logo) data.logo = firm.logo;
+      if (firm.founded) data.foundingDate = String(firm.founded);
+      if (firm.headquartersLocation) data.location = { "@type": "Place", name: firm.headquartersLocation };
       const script = document.createElement("script");
       script.type = "application/ld+json";
       script.id = "firm-jsonld";

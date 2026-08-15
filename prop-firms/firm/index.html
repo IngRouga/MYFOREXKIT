@@ -28,7 +28,6 @@
         <div id="firm-logo-slot"></div>
         <div>
           <h1 id="firm-name-h1"></h1>
-          <div id="firm-score-slot"></div>
         </div>
       </div>
       <p class="firm-hero-desc" id="firm-description"></p>
@@ -76,9 +75,13 @@
       </div>
 
       <aside class="firm-sidebar">
-        <div id="firm-sidebar-score"></div>
-        <p id="firm-sidebar-desc" style="font-size:13.5px; color:rgba(255,255,255,0.7); margin-top:10px; line-height:1.6;"></p>
+        <div class="firm-summary-name" id="firm-sidebar-name"></div>
+        <div class="firm-summary-row"><span class="l" data-i18n="firm_founded">Established</span><span class="v" id="firm-sidebar-founded"></span></div>
+        <div class="firm-summary-row"><span class="l" data-i18n="firm_headquarters">Headquarters</span><span class="v" id="firm-sidebar-hq"></span></div>
+        <div class="firm-summary-row"><span class="l" data-i18n="firm_country_restrictions">Country Restrictions</span><span class="v" id="firm-sidebar-countries"></span></div>
+        <p class="firm-summary-note" id="firm-sidebar-countries-note"></p>
         <a href="#" id="firm-cta" class="btn btn-calc" target="_blank" rel="nofollow sponsored noopener"></a>
+        <a href="#" id="firm-cta-secondary" class="btn btn-white" target="_blank" rel="nofollow sponsored noopener" data-i18n="firm_official_website">Official Website</a>
       </aside>
     </div>
   </div>

@@ -17,6 +17,8 @@
  * @property {string|null} officialWebsite   Firm's own website
  * @property {string|null} affiliateLink     Outbound link used by "Visit" CTAs (never shown raw in the UI)
  * @property {string|null} description       Short description for cards/hero
+ * @property {number|null} founded           Year the firm was established (additive field)
+ * @property {string|null} headquartersLocation e.g. "Prague, Czech Republic" (additive field)
  * @property {number|null} rating            MyForexKit score, 0–5
  * @property {number[]|null} accountSizes    Challenge account sizes in USD, e.g. [10000, 25000]
  * @property {string[]|null} challengeModels e.g. ["1-step", "2-step", "instant"]
@@ -34,6 +36,7 @@
  * @property {boolean|string|null} expertAdvisors   true/false, or a qualifying string
  * @property {boolean|string|null} copyTrading      true/false, or a qualifying string
  * @property {string|null} countryRestrictions Free text, e.g. "Not available to US residents"
+ * @property {string|null} countryRestrictionsNote Short footnote/caveat shown next to countryRestrictions (additive field)
  * @property {string[]|null} pros
  * @property {string[]|null} cons
  * @property {string|null} lastUpdated       ISO date string (YYYY-MM-DD) the data was last verified
@@ -53,6 +56,8 @@
       officialWebsite: null,
       affiliateLink: null,
       description: null,
+      founded: null,
+      headquartersLocation: null,
       rating: null,
       accountSizes: null,
       challengeModels: null,
@@ -70,6 +75,7 @@
       expertAdvisors: null,
       copyTrading: null,
       countryRestrictions: null,
+      countryRestrictionsNote: null,
       pros: null,
       cons: null,
       lastUpdated: null,
@@ -90,13 +96,15 @@
       // Primary/secondary CTAs both use this affiliate link per instruction —
       // the official website is kept only as an internal verification reference.
       affiliateLink: "https://trader.ftmo.com/?affiliates=FypCReubxtmumxBXkioa",
-      description: "FTMO is a modern proprietary trading firm established in 2015 that evaluates traders through simulated trading programs. Successful traders become eligible for an FTMO Account and can earn performance-based rewards. Headquartered in Prague, Czech Republic.",
-      rating: null, // MyForexKit scoring isn't built yet — UI shows "Coming Soon", never a guessed score.
+      description: "FTMO is a proprietary trading firm established in 2015 that offers evaluation programs for traders seeking access to simulated funded trading accounts.",
+      founded: 2015,
+      headquartersLocation: "Prague, Czech Republic",
+      rating: null, // MyForexKit doesn't display a rating for any firm yet — never a guessed score.
       accountSizes: [10000, 25000, 50000, 100000, 200000],
       challengeModels: ["FTMO Challenge 1-Step", "FTMO Challenge 2-Step"],
       challengePrice: 79,
-      startingPriceDisplay: "From €79",
-      pricingNote: "Prices vary by account size and challenge model.",
+      startingPriceDisplay: "€79",
+      pricingNote: "Prices vary depending on account size and challenge model.",
       profitTarget: "2-Step: Phase 1 – 10%, Phase 2 – 5% (1-Step target not independently verified — see official FTMO website).",
       dailyDrawdown: "5% (2-Step model)",
       maximumDrawdown: "10%",
@@ -107,10 +115,11 @@
       weekendHolding: "Depends on account type.",
       expertAdvisors: "Allowed under FTMO rules.",
       copyTrading: "Allowed only within FTMO Terms and Conditions.",
-      countryRestrictions: "Available in more than 140 countries. See official FTMO website for any region-specific exclusions.",
+      countryRestrictions: "Available in more than 140 countries",
+      countryRestrictionsNote: "Subject to applicable restrictions. See FTMO's official website.",
       pros: [
         "Established since 2015",
-        "Up to $200,000 simulated account",
+        "Up to $200,000 account size",
         "Up to 90% profit split",
         "Multiple trading platforms",
         "No time limit on current challenge structure",
@@ -118,8 +127,8 @@
       ],
       cons: [
         "Evaluation fee required",
-        "Strict risk management rules",
-        "Must comply with FTMO Terms and Conditions",
+        "Risk rules must be respected",
+        "Terms and Conditions apply",
       ],
       lastUpdated: "2026-08-15",
       faq: [
