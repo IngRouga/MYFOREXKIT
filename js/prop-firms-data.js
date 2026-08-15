@@ -20,17 +20,19 @@
  * @property {number|null} rating            MyForexKit score, 0–5
  * @property {number[]|null} accountSizes    Challenge account sizes in USD, e.g. [10000, 25000]
  * @property {string[]|null} challengeModels e.g. ["1-step", "2-step", "instant"]
- * @property {number|null} challengePrice    Starting challenge price in USD
+ * @property {number|null} challengePrice    Starting challenge price, numeric (used for sort/filter only)
+ * @property {string|null} startingPriceDisplay Pre-formatted starting price text for display, e.g. "From €79" (additive field — overrides challengePrice's numeric formatting when set, since the challenge fee currency isn't always USD)
+ * @property {string|null} pricingNote       Short qualifier shown near the price, e.g. "Prices vary by account size and challenge model." (additive field)
  * @property {string|null} profitTarget      e.g. "Phase 1: 10% / Phase 2: 5%"
  * @property {string|null} dailyDrawdown     e.g. "5%"
  * @property {string|null} maximumDrawdown   e.g. "10%"
  * @property {number|null} profitSplit       Max trader profit split, percent (0–100)
  * @property {string[]|null} platforms       e.g. ["MT4", "MT5", "cTrader"]
- * @property {string|null} payoutFrequency   e.g. "Bi-weekly"
- * @property {boolean|null} newsTrading      Allowed during news events
- * @property {boolean|null} weekendHolding   Allowed to hold positions over the weekend
- * @property {boolean|null} expertAdvisors   Allowed
- * @property {boolean|null} copyTrading      Allowed
+ * @property {string|null} payoutFrequency   e.g. "Bi-weekly", or "See official website." when the exact policy isn't verified
+ * @property {boolean|string|null} newsTrading      true/false, or a qualifying string (e.g. "See official rules.") when the real answer isn't a flat yes/no
+ * @property {boolean|string|null} weekendHolding   true/false, or a qualifying string (e.g. "Depends on account type.")
+ * @property {boolean|string|null} expertAdvisors   true/false, or a qualifying string
+ * @property {boolean|string|null} copyTrading      true/false, or a qualifying string
  * @property {string|null} countryRestrictions Free text, e.g. "Not available to US residents"
  * @property {string[]|null} pros
  * @property {string[]|null} cons
@@ -55,6 +57,8 @@
       accountSizes: null,
       challengeModels: null,
       challengePrice: null,
+      startingPriceDisplay: null,
+      pricingNote: null,
       profitTarget: null,
       dailyDrawdown: null,
       maximumDrawdown: null,
@@ -77,7 +81,56 @@
   // have been entered yet for any of them, so every record is "data pending"
   // until real, sourced data is added here.
   const PROP_FIRMS = [
-    pendingFirm("ftmo", "ftmo", "FTMO"),
+    {
+      id: "ftmo",
+      slug: "ftmo",
+      name: "FTMO",
+      logo: null,
+      officialWebsite: "https://ftmo.com",
+      // Primary/secondary CTAs both use this affiliate link per instruction —
+      // the official website is kept only as an internal verification reference.
+      affiliateLink: "https://trader.ftmo.com/?affiliates=FypCReubxtmumxBXkioa",
+      description: "FTMO is a modern proprietary trading firm established in 2015 that evaluates traders through simulated trading programs. Successful traders become eligible for an FTMO Account and can earn performance-based rewards. Headquartered in Prague, Czech Republic.",
+      rating: null, // MyForexKit scoring isn't built yet — UI shows "Coming Soon", never a guessed score.
+      accountSizes: [10000, 25000, 50000, 100000, 200000],
+      challengeModels: ["FTMO Challenge 1-Step", "FTMO Challenge 2-Step"],
+      challengePrice: 79,
+      startingPriceDisplay: "From €79",
+      pricingNote: "Prices vary by account size and challenge model.",
+      profitTarget: "2-Step: Phase 1 – 10%, Phase 2 – 5% (1-Step target not independently verified — see official FTMO website).",
+      dailyDrawdown: "5% (2-Step model)",
+      maximumDrawdown: "10%",
+      profitSplit: 90,
+      platforms: ["MetaTrader 4", "MetaTrader 5", "cTrader", "DXtrade", "Match-Trader"],
+      payoutFrequency: "See official FTMO website.",
+      newsTrading: "See official FTMO rules.",
+      weekendHolding: "Depends on account type.",
+      expertAdvisors: "Allowed under FTMO rules.",
+      copyTrading: "Allowed only within FTMO Terms and Conditions.",
+      countryRestrictions: "Available in more than 140 countries. See official FTMO website for any region-specific exclusions.",
+      pros: [
+        "Established since 2015",
+        "Up to $200,000 simulated account",
+        "Up to 90% profit split",
+        "Multiple trading platforms",
+        "No time limit on current challenge structure",
+        "Available in more than 140 countries",
+      ],
+      cons: [
+        "Evaluation fee required",
+        "Strict risk management rules",
+        "Must comply with FTMO Terms and Conditions",
+      ],
+      lastUpdated: "2026-08-15",
+      faq: [
+        { question: "What challenge models does FTMO offer?", answer: "FTMO offers the FTMO Challenge 1-Step and the FTMO Challenge 2-Step." },
+        { question: "How much does the FTMO Challenge cost?", answer: "Prices start from €79 and vary by account size and challenge model." },
+        { question: "What is FTMO's maximum profit split?", answer: "Traders can earn up to a 90% profit split." },
+        { question: "What are FTMO's drawdown limits?", answer: "On the 2-Step model, the maximum daily loss is 5% and the maximum overall loss is 10%." },
+        { question: "Are Expert Advisors (EAs) allowed?", answer: "Yes, Expert Advisors are allowed under FTMO's rules." },
+        { question: "Is copy trading allowed?", answer: "Copy trading is allowed only within FTMO's Terms and Conditions." },
+      ],
+    },
     pendingFirm("the5ers", "the5ers", "The5ers"),
     pendingFirm("fundednext", "fundednext", "FundedNext"),
     pendingFirm("fundingpips", "fundingpips", "FundingPips"),

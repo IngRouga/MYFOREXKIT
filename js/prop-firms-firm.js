@@ -39,7 +39,9 @@
       return `<div class="firm-fact"><div class="l">${label}</div>${v}</div>`;
     }
     function boolText(v) {
-      return v === null || v === undefined ? null : v ? t("value_allowed") : t("value_not_allowed");
+      if (v === null || v === undefined) return null;
+      if (typeof v === "string") return v;
+      return v ? t("value_allowed") : t("value_not_allowed");
     }
     function initials(name) {
       return name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -55,7 +57,7 @@
         : `<div class="pf-logo">${initials(firm.name)}</div>`;
       const scoreHtml = typeof firm.rating === "number"
         ? `<span class="pf-score">★ ${firm.rating.toFixed(1)} <span style="opacity:.7; font-weight:600;">${t("score_label")}</span></span>`
-        : `<span class="pf-badge-pending">${t("score_label")}: ${t("data_pending")}</span>`;
+        : `<span class="pf-badge-pending">${t("score_label")}: ${t("score_coming_soon")}</span>`;
       document.getElementById("firm-score-slot").innerHTML = scoreHtml;
 
       // Overview
@@ -67,9 +69,14 @@
         fact(t("firm_country_restrictions"), firm.countryRestrictions),
       ].join("");
 
-      // Pricing
+      // Pricing — startingPriceDisplay (e.g. "From €79") takes priority over the
+      // numeric challengePrice, since the challenge fee currency isn't always USD.
+      const priceDisplay = firm.startingPriceDisplay || money(firm.challengePrice);
+      const priceWithNote = priceDisplay && firm.pricingNote
+        ? `${priceDisplay}<br><span style="font-size:11.5px; font-weight:600; color:var(--slate-light);">${firm.pricingNote}</span>`
+        : priceDisplay;
       document.getElementById("firm-pricing-grid").innerHTML = [
-        fact(t("starting_price_label"), money(firm.challengePrice)),
+        fact(t("starting_price_label"), priceWithNote),
         fact(t("firm_profit_target"), firm.profitTarget),
         fact(t("firm_daily_drawdown"), firm.dailyDrawdown),
         fact(t("firm_max_drawdown"), firm.maximumDrawdown),

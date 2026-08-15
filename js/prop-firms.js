@@ -97,7 +97,7 @@
       if (typeof firm.rating === "number") {
         return `<span class="pf-score">★ ${firm.rating.toFixed(1)}</span>`;
       }
-      return pendingSpan();
+      return `<span class="pf-badge-pending">${t("score_coming_soon")}</span>`;
     }
 
     function statValue(value) {
@@ -111,7 +111,10 @@
         ? firm.accountSizes.map(money).join(" · ")
         : null;
       const platformsText = Array.isArray(firm.platforms) && firm.platforms.length ? firm.platforms.join(", ") : null;
-      const priceText = money(firm.challengePrice);
+      // startingPriceDisplay (pre-formatted, e.g. "From €79") takes priority over the
+      // numeric challengePrice — the fee currency isn't always USD, so the numeric
+      // field alone can't be trusted to render correctly.
+      const priceText = firm.startingPriceDisplay || money(firm.challengePrice);
       const splitText = typeof firm.profitSplit === "number" ? firm.profitSplit + "%" : null;
       const updatedText = firm.lastUpdated || null;
       const visitBtn = firm.affiliateLink
@@ -215,6 +218,7 @@
 
     function boolCell(v) {
       if (v === null || v === undefined) return `<td class="pending">${t("data_pending")}</td>`;
+      if (typeof v === "string") return `<td>${v}</td>`;
       return `<td>${v ? t("value_allowed") : t("value_not_allowed")}</td>`;
     }
     function textCell(v) {
@@ -225,7 +229,7 @@
       const firms = state.compareIds.map((id) => ALL_FIRMS.find((f) => f.id === id));
       const rows = [
         { label: t("filter_size"), get: (f) => (Array.isArray(f.accountSizes) && f.accountSizes.length ? f.accountSizes.map(money).join(" · ") : null), cell: textCell },
-        { label: t("starting_price_label"), get: (f) => money(f.challengePrice), cell: textCell },
+        { label: t("starting_price_label"), get: (f) => f.startingPriceDisplay || money(f.challengePrice), cell: textCell },
         { label: t("firm_profit_target"), get: (f) => f.profitTarget, cell: textCell },
         { label: t("firm_daily_drawdown"), get: (f) => f.dailyDrawdown, cell: textCell },
         { label: t("firm_max_drawdown"), get: (f) => f.maximumDrawdown, cell: textCell },
