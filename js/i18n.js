@@ -162,7 +162,7 @@
   };
 
   function getLang() {
-    return localStorage.getItem("mfk_lang") || "en";
+    return localStorage.getItem("mfk_lang") || "fr";
   }
   function setLang(lang) {
     localStorage.setItem("mfk_lang", lang);
