@@ -7,7 +7,7 @@
 <meta name="description" content="Calculateur de taille de lot, sessions de trading en direct et comparateur de prop firms. Gratuit, sans inscription.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/home.css?v=20261123">
+<link rel="stylesheet" href="css/home.css?v=20261124">
 </head>
 <body>
 
@@ -25,20 +25,10 @@
       </div>
       <p class="h-trust" data-i18n="h_trust"></p>
     </div>
-    <div class="h-calc" id="hCalc">
-      <div class="h-calc-top"><b data-i18n="h_live_calc"></b><span class="h-live">LIVE</span></div>
-      <div class="h-fields">
-        <div><label data-i18n="h_balance"></label><input id="hBal" type="number" inputmode="decimal" value="10000" min="0"></div>
-        <div><label data-i18n="h_risk"></label><input id="hRisk" type="number" inputmode="decimal" value="1" step="0.25" min="0"></div>
-        <div><label data-i18n="h_pair"></label><select id="hPair"><option>EUR/USD</option><option>GBP/USD</option><option>AUD/USD</option><option>NZD/USD</option><option>XAU/USD</option></select></div>
-        <div><label data-i18n="h_sl"></label><input id="hSl" type="number" inputmode="decimal" value="20" min="0"></div>
+    <div class="h-phone rv">
+      <div class="h-phone-frame">
+        <video id="hVideo" src="assets/demo.mp4?v=2" poster="assets/demo-poster.jpg?v=2" muted loop playsinline preload="metadata" aria-label="Démonstration de MyForexKit" disablepictureinpicture></video>
       </div>
-      <div class="h-err" id="hErr" role="alert"></div>
-      <div class="h-result">
-        <div><small data-i18n="h_res_risk"></small><strong id="hRiskAmt">—</strong></div>
-        <div class="big"><small data-i18n="h_res_lots"></small><strong id="hLots">—</strong></div>
-      </div>
-      <a class="h-calc-link" href="tools/lot-size-calculator/index.html" data-i18n="h_res_open"></a>
     </div>
   </div>
 </section>
@@ -102,17 +92,11 @@
   MFKComponents.mount("./");
   const $ = (id) => document.getElementById(id), T = (k) => MFKi18n.t(k);
   const loc = () => (MFKi18n.getLang() === "fr" ? "fr-FR" : "en-US");
-  function calc() {
-    const bal = parseFloat($("hBal").value), risk = parseFloat($("hRisk").value), sl = parseFloat($("hSl").value);
-    const pv = MFK.pipValuePerLotInAccountCurrency($("hPair").value, "USD");
-    const r = MFK.computeLotSize({ accountBalance: bal, riskPercent: risk, stopLossPips: sl, pipValuePerLot: pv.value });
-    $("hErr").textContent = "";
-    if (!r.ok) { $("hRiskAmt").textContent = "—"; $("hLots").textContent = "—"; return; }
-    $("hRiskAmt").textContent = r.riskAmount.toLocaleString(loc(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" });
-    $("hLots").textContent = r.positionSizeLots.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const hv = $("hVideo");
+  if (hv) {
+    const vio = new IntersectionObserver((es) => es.forEach((e) => { e.isIntersecting ? hv.play().catch(() => {}) : hv.pause(); }), { threshold: 0.35 });
+    vio.observe(hv);
   }
-  ["hBal", "hRisk", "hSl", "hPair"].forEach((id) => $(id).addEventListener("input", calc));
-  calc();
   function dur(m) { const h = Math.floor(m / 60); return (h ? h + T("h_unit_h") + " " : "") + (m % 60) + T("h_unit_m"); }
   function tick() {
     const now = new Date(), fr = MFKi18n.getLang() === "fr";
@@ -131,7 +115,7 @@
     $("hClock").textContent = now.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · UTC " + now.toISOString().slice(11, 19);
   }
   tick(); setInterval(tick, 1000);
-  document.addEventListener("click", () => setTimeout(() => { calc(); tick(); }, 0));
+  document.addEventListener("click", () => setTimeout(tick, 0));
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
   document.querySelectorAll(".rv").forEach((el) => io.observe(el));
 </script>
