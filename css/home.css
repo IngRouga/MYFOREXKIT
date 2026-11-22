@@ -7,7 +7,7 @@
 @keyframes hfloat{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,24px)}}
 .h-hero-grid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;}
 .h-hero .eyebrow{color:#7FA6FF;}
-.h-hero h1{font-size:56px;line-height:1.05;letter-spacing:-.02em;margin:18px 0 20px;color:#fff;}
+.h-hero h1{font-size:56px;line-height:1.05;letter-spacing:-.02em;margin:0 0 20px;color:#fff;}
 .h-hero h1 .grad{background:linear-gradient(90deg,#5E92FF,#8BB4FF 60%,#5BE0A0);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .h-hero h1 .dim{color:rgba(255,255,255,.55);display:block;}
 .h-hero .h-sub{font-size:18px;color:rgba(255,255,255,.72);max-width:520px;margin-bottom:32px;}
