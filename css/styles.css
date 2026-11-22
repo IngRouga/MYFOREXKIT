@@ -367,3 +367,19 @@ footer{background:var(--navy);color:rgba(255,255,255,0.6);padding:56px 0 28px;ma
 
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;}
 .reveal.in{opacity:1;transform:translateY(0);}
+
+/* ===== Instrument picker (lot size calculator) ===== */
+.picker{position:relative;}
+.picker-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.picker-tabs button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--slate);transition:all .15s;}
+.picker-tabs button:hover{border-color:var(--navy);color:var(--navy);}
+.picker-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.picker-input{font-family:var(--mono)!important;font-weight:600;}
+.picker-list{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:30;max-height:300px;overflow:auto;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);list-style:none;padding:6px;}
+.picker-list[hidden]{display:none;}
+.picker-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;}
+.picker-list li b{font-family:var(--mono);font-size:13.5px;min-width:78px;}
+.picker-list li span{flex:1;color:var(--slate);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.picker-list li em{font-style:normal;font-size:11px;font-weight:700;color:var(--blue);background:rgba(43,107,255,.08);padding:3px 8px;border-radius:999px;}
+.picker-list li.act,.picker-list li:hover{background:var(--panel);}
+.picker-list li.empty{color:var(--slate);cursor:default;justify-content:center;}

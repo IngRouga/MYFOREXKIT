@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lot Size Calculator — MyForexKit</title>
-<meta name="description" content="Calculate the correct forex lot size for your account balance, risk percentage and stop loss distance.">
+<title>Calculateur de taille de lot — Forex, crypto, actions — MyForexKit</title>
+<meta name="description" content="Calculez la taille de lot pour le forex, l'or, les cryptos et les actions selon votre solde, votre risque et votre stop loss. Gratuit.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/styles.css">
 </head>
@@ -45,15 +45,19 @@
           <div class="field-error" id="err-riskPercent"></div>
         </div>
         <div class="field">
-          <label for="pair" data-i18n="field_pair">Currency pair</label>
-          <input type="text" id="pair" list="pair-list" value="EUR/USD" autocomplete="off">
-          <datalist id="pair-list"></datalist>
+          <label for="pair" data-i18n="field_instrument">Instrument</label>
+          <div id="picker-root"></div>
           <div class="field-error" id="err-pair"></div>
         </div>
         <div class="field">
-          <label for="stopLoss"><span data-i18n="field_stoploss">Stop loss</span> <span class="hint" data-i18n="field_stoploss_hint">in pips</span></label>
+          <label for="stopLoss"><span id="stop-label" data-i18n="field_stoploss">Stop loss</span> <span class="hint" id="stop-hint" data-i18n="field_stoploss_hint">in pips</span></label>
           <input type="number" id="stopLoss" inputmode="decimal" value="25" min="0" step="any">
           <div class="field-error" id="err-stopLoss"></div>
+        </div>
+        <div class="field" id="contract-field" style="display:none;">
+          <label for="contractSize"><span data-i18n="field_contract">Contract size</span> <span class="hint" data-i18n="field_contract_hint">units per 1 lot</span></label>
+          <input type="number" id="contractSize" inputmode="decimal" min="0" step="any">
+          <div class="field-error" id="err-contractSize"></div>
         </div>
         <div class="field" id="rate-field" style="display:none;">
           <label for="exchangeRate"><span data-i18n="field_rate">Exchange rate</span> <span class="hint" data-i18n="field_rate_hint">needed for this pair</span></label>
@@ -72,25 +76,20 @@
       <div id="results-body">
         <p class="result-empty" data-i18n="result_empty">Enter your trade details and press Calculate.</p>
       </div>
+      <p class="result-note" id="contract-note" style="display:none;" data-i18n="result_note_contract"></p>
       <p class="result-note" data-i18n="result_note_lot">Pip values are derived precisely from the currency pair. When the pair's quote currency differs from your account currency, we ask for a current exchange rate rather than guessing one — connect a live FX-rate feed here for fully automatic conversion.</p>
     </div>
   </div>
 </section>
 
 <div id="mfk-footer"></div>
-<script src="../../js/calculations.js"></script>
-<script src="../../js/i18n.js"></script>
+<script src="../../js/calculations.js?v=2"></script>
+<script src="../../js/i18n.js?v=2"></script>
+<script src="../../js/instrument-picker.js"></script>
 <script src="../../js/auth.js"></script>
 <script src="../../js/components.js"></script>
 <script>
 MFKComponents.mount("../../");
-
-const datalist = document.getElementById('pair-list');
-MFK.PAIRS.forEach(p=>{
-  const opt = document.createElement('option');
-  opt.value = p.symbol;
-  datalist.appendChild(opt);
-});
 
 const form = document.getElementById('calc-form');
 const rateField = document.getElementById('rate-field');
@@ -112,16 +111,30 @@ function fmtMoney(n, currency){
   try{ return new Intl.NumberFormat('en-US',{style:'currency',currency:currency||'USD',maximumFractionDigits:2}).format(n); }
   catch(e){ return '$'+n.toFixed(2); }
 }
-function checkPairNeedsRate(){
-  const pair = document.getElementById('pair').value;
+let current = MFK.findInstrument('EUR/USD');
+const contractInput = document.getElementById('contractSize');
+const contractField = document.getElementById('contract-field');
+const contractNote = document.getElementById('contract-note');
+function setLabel(id, key){ const el=document.getElementById(id); el.setAttribute('data-i18n', key); el.textContent = t(key); }
+function syncInstrument(){
   const acct = document.getElementById('accountCurrency').value;
-  const p = MFK.findPair(pair);
-  if(!p){ rateField.style.display='none'; return; }
-  rateField.style.display = (p.quote === acct) ? 'none' : 'block';
+  const inst = MFK.findInstrument(picker.getValue());
+  if(inst && inst !== current){ current = inst; contractInput.value = inst.contractSize; }
+  const isPrice = !!inst && inst.stopMode === 'price';
+  const forex = !!inst && inst.type === 'forex';
+  contractField.style.display = (inst && !forex) ? 'block' : 'none';
+  contractNote.style.display = (inst && !forex) ? 'block' : 'none';
+  if(inst && !forex && !contractInput.value) contractInput.value = inst.contractSize;
+  setLabel('stop-hint', isPrice ? 'field_stop_price_hint' : 'field_stoploss_hint');
+  rateField.style.display = (inst && inst.quote !== acct) ? 'block' : 'none';
 }
-document.getElementById('pair').addEventListener('input', checkPairNeedsRate);
-document.getElementById('accountCurrency').addEventListener('change', checkPairNeedsRate);
-checkPairNeedsRate();
+const picker = MFKPicker.mount(document.getElementById('picker-root'), {
+  items: MFK.INSTRUMENTS, value: 'EUR/USD', inputId: 'pair',
+  onSelect: function(){ syncInstrument(); },
+  onType: function(){ syncInstrument(); }
+});
+document.getElementById('accountCurrency').addEventListener('change', syncInstrument);
+syncInstrument();
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
@@ -131,19 +144,25 @@ form.addEventListener('submit', function(e){
   const balance = MFK.toNumberOrNull(document.getElementById('balance').value);
   const riskPercent = MFK.toNumberOrNull(document.getElementById('riskPercent').value);
   const stopLoss = MFK.toNumberOrNull(document.getElementById('stopLoss').value);
-  const pair = document.getElementById('pair').value;
+  const pair = picker.getValue();
   const rate = MFK.toNumberOrNull(rateInput.value);
 
   let hasError = false;
   if(balance===null || balance<=0){ showFieldError('balance','err_balance'); hasError=true; }
   if(riskPercent===null || riskPercent<=0 || riskPercent>100){ showFieldError('riskPercent','err_risk'); hasError=true; }
   if(stopLoss===null || stopLoss<=0){ showFieldError('stopLoss','err_stoploss'); hasError=true; }
-  const p = MFK.findPair(pair);
+  const p = MFK.findInstrument(pair);
   if(!p){ showFieldError('pair','err_pair'); hasError=true; }
+  const contractSize = MFK.toNumberOrNull(contractInput.value);
+  if(p && p.type !== 'forex' && (contractSize===null || contractSize<=0)){ showFieldError('contractSize','err_contract'); hasError=true; }
 
   if(hasError){ resultsBody.innerHTML = `<p class="result-empty">${t('err_fixfields')}</p>`; return; }
 
-  const pipInfo = MFK.pipValuePerLotInAccountCurrency(pair, accountCurrency, rate);
+  const isPrice = p.stopMode === 'price';
+  const cs = (p.type !== 'forex') ? contractSize : undefined;
+  const pipInfo = isPrice
+    ? MFK.valuePerPriceUnitPerLot(p.symbol, accountCurrency, rate, cs)
+    : MFK.pipValuePerLotInAccountCurrency(p.symbol, accountCurrency, rate, cs);
   if(pipInfo.needsRate){
     showFieldError('exchangeRate','err_rate');
     resultsBody.innerHTML = `<p class="result-empty">${t('err_needsrate')}</p>`;
@@ -156,6 +175,7 @@ form.addEventListener('submit', function(e){
 
   const result = MFK.computeLotSize({
     accountBalance: balance, riskPercent, stopLossPips: stopLoss, pipValuePerLot: pipInfo.value,
+    contractSize: cs || p.contractSize, lotDecimals: isPrice ? 4 : 2, unitsDecimals: isPrice ? 4 : 0,
   });
 
   if(!result.ok){
@@ -163,14 +183,15 @@ form.addEventListener('submit', function(e){
     return;
   }
 
+  const nf = (n, d) => n.toLocaleString(undefined, {maximumFractionDigits: d});
   resultsBody.innerHTML = `
     <div class="result-highlight">
       <div class="l">${t('result_lotsize')}</div>
-      <div class="v">${result.positionSizeLots} lots</div>
+      <div class="v">${nf(result.positionSizeLots, isPrice ? 4 : 2)} lots</div>
     </div>
     <div class="result-row"><span class="l">${t('result_riskamount')}</span><span class="v">${fmtMoney(result.riskAmount, accountCurrency)}</span></div>
-    <div class="result-row"><span class="l">${t('result_units')}</span><span class="v">${result.units.toLocaleString()}</span></div>
-    <div class="result-row"><span class="l">${t('result_pipvalue')}</span><span class="v">${fmtMoney(result.pipValuePerLot, accountCurrency)}</span></div>
+    <div class="result-row"><span class="l">${t('result_units')}</span><span class="v">${nf(result.units, isPrice ? 4 : 0)}</span></div>
+    <div class="result-row"><span class="l">${isPrice ? t('result_pointvalue') : t('result_pipvalue')}</span><span class="v">${fmtMoney(result.pipValuePerLot, accountCurrency)}</span></div>
   `;
 });
 
@@ -179,10 +200,10 @@ document.getElementById('reset-btn').addEventListener('click', function(){
   document.getElementById('balance').value = '10000';
   document.getElementById('riskPercent').value = '1';
   document.getElementById('stopLoss').value = '25';
-  document.getElementById('pair').value = 'EUR/USD';
+  picker.setValue('EUR/USD'); current = null; contractInput.value = '';
   rateInput.value = '';
   clearErrors();
-  checkPairNeedsRate();
+  syncInstrument();
   resultsBody.innerHTML = `<p class="result-empty">${t('result_empty')}</p>`;
 });
 </script>

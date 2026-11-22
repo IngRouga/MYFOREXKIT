@@ -57,6 +57,26 @@ test("never returns NaN/Infinity", () => {
   Object.values(r).forEach((v) => { if (typeof v === "number") assert.ok(Number.isFinite(v)); });
 });
 
+console.log("\nInstrument catalogue (forex, metals, crypto, stocks)");
+test("28 forex pairs are available", () => assert.strictEqual(MFK.PAIRS.filter((p) => p.type === "forex").length, 28));
+test("findInstrument matches without slash, any case", () => assert.strictEqual(MFK.findInstrument("btcusd").symbol, "BTC/USD"));
+test("findInstrument finds a stock ticker", () => assert.strictEqual(MFK.findInstrument("aapl").type, "stock"));
+test("XAU units use the 100 oz contract, not 100,000", () => {
+  const r = MFK.computeLotSize({ accountBalance: 10000, riskPercent: 1, stopLossPips: 50, pipValuePerLot: 1, contractSize: 100 });
+  assert.strictEqual(r.positionSizeLots, 2);
+  assert.strictEqual(r.units, 200);
+});
+test("BTC/USD: $10,000, 1% risk, $500 stop, 1 coin per lot = 0.2 lot", () => {
+  const v = MFK.valuePerPriceUnitPerLot("BTC/USD", "USD", null);
+  assert.strictEqual(v.value, 1);
+  const r = MFK.computeLotSize({ accountBalance: 10000, riskPercent: 1, stopLossPips: 500, pipValuePerLot: v.value, contractSize: 1, lotDecimals: 4, unitsDecimals: 4 });
+  assert.strictEqual(r.positionSizeLots, 0.2);
+});
+test("stock in a EUR account flags needsRate", () => assert.strictEqual(MFK.valuePerPriceUnitPerLot("AAPL", "EUR", null).needsRate, true));
+test("custom contract size overrides the default", () => assert.strictEqual(MFK.valuePerPriceUnitPerLot("BTC/USD", "USD", null, 10).value, 10));
+test("forex pairs are not price-mode", () => assert.strictEqual(MFK.valuePerPriceUnitPerLot("EUR/USD", "USD", null).error, "invalid_pair"));
+test("a new cross (EUR/AUD) needs a rate in a USD account", () => assert.strictEqual(MFK.pipValuePerLotInAccountCurrency("EUR/AUD", "USD", null).needsRate, true));
+
 console.log("\nRisk calculator");
 test("example from spec: $100,000 @ 0.5% = $500 risk, $99,500 remaining", () => {
   const r = MFK.computeRisk({ accountBalance: 100000, riskPercent: 0.5 });

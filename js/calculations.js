@@ -30,12 +30,67 @@
     { symbol: "CAD/JPY", quote: "JPY", contractSize: 100000 },
     { symbol: "NZD/JPY", quote: "JPY", contractSize: 100000 },
     { symbol: "XAU/USD", quote: "USD", contractSize: 100 },
+    { symbol: "EUR/AUD", quote: "AUD", contractSize: 100000 },
+    { symbol: "EUR/CAD", quote: "CAD", contractSize: 100000 },
+    { symbol: "EUR/NZD", quote: "NZD", contractSize: 100000 },
+    { symbol: "GBP/AUD", quote: "AUD", contractSize: 100000 },
+    { symbol: "GBP/CAD", quote: "CAD", contractSize: 100000 },
+    { symbol: "GBP/NZD", quote: "NZD", contractSize: 100000 },
+    { symbol: "AUD/CAD", quote: "CAD", contractSize: 100000 },
+    { symbol: "AUD/CHF", quote: "CHF", contractSize: 100000 },
+    { symbol: "AUD/NZD", quote: "NZD", contractSize: 100000 },
+    { symbol: "CAD/CHF", quote: "CHF", contractSize: 100000 },
+    { symbol: "NZD/CAD", quote: "CAD", contractSize: 100000 },
+    { symbol: "NZD/CHF", quote: "CHF", contractSize: 100000 },
+    { symbol: "CHF/JPY", quote: "JPY", contractSize: 100000 },
   ];
+
+  // Searchable metadata. Forex pairs and XAU/USD are quoted in pips.
+  const CURRENCY_NAMES = {
+    EUR: "Euro", USD: "US Dollar dollar americain", GBP: "British Pound livre sterling", JPY: "Japanese Yen yen",
+    CHF: "Swiss Franc franc suisse", CAD: "Canadian Dollar dollar canadien", AUD: "Australian Dollar dollar australien",
+    NZD: "New Zealand Dollar dollar neo-zelandais",
+  };
+  PAIRS.forEach((p) => {
+    const [b, q] = p.symbol.split("/");
+    if (p.symbol === "XAU/USD") {
+      p.type = "metal"; p.name = "Gold Or"; p.search = "gold or xau";
+    } else {
+      p.type = "forex"; p.name = b + " / " + q; p.search = (CURRENCY_NAMES[b] || "") + " " + (CURRENCY_NAMES[q] || "");
+    }
+    p.stopMode = "pips";
+  });
+
+  // Non-forex instruments: stop loss is a PRICE distance (no pips). Contract sizes are
+  // typical defaults only — they differ between brokers, so the UI lets the trader edit them.
+  const asset = (symbol, name, type, contractSize) => ({ symbol, name, search: name, type, quote: "USD", contractSize, stopMode: "price" });
+  const ASSETS = [
+    asset("XAG/USD", "Silver Argent", "metal", 5000),
+    asset("BTC/USD", "Bitcoin", "crypto", 1), asset("ETH/USD", "Ethereum", "crypto", 1),
+    asset("SOL/USD", "Solana", "crypto", 1), asset("XRP/USD", "XRP Ripple", "crypto", 1),
+    asset("BNB/USD", "BNB Binance Coin", "crypto", 1), asset("ADA/USD", "Cardano", "crypto", 1),
+    asset("DOGE/USD", "Dogecoin", "crypto", 1), asset("LTC/USD", "Litecoin", "crypto", 1),
+    asset("DOT/USD", "Polkadot", "crypto", 1), asset("AVAX/USD", "Avalanche", "crypto", 1),
+    asset("LINK/USD", "Chainlink", "crypto", 1),
+    asset("AAPL", "Apple", "stock", 1), asset("MSFT", "Microsoft", "stock", 1),
+    asset("NVDA", "NVIDIA", "stock", 1), asset("TSLA", "Tesla", "stock", 1),
+    asset("AMZN", "Amazon", "stock", 1), asset("GOOGL", "Alphabet Google", "stock", 1),
+    asset("META", "Meta Facebook", "stock", 1), asset("NFLX", "Netflix", "stock", 1),
+    asset("AMD", "Advanced Micro Devices", "stock", 1), asset("JPM", "JPMorgan Chase", "stock", 1),
+  ];
+  const INSTRUMENTS = PAIRS.concat(ASSETS);
 
   function findPair(symbol) {
     if (typeof symbol !== "string") return null;
     const cleaned = symbol.trim().toUpperCase().replace(/\s/g, "");
     return PAIRS.find((p) => p.symbol.replace("/", "") === cleaned.replace("/", "")) || null;
+  }
+
+  function normSymbol(x) { return String(x || "").trim().toUpperCase().replace(/[\s/]/g, ""); }
+  function findInstrument(symbol) {
+    if (typeof symbol !== "string") return null;
+    const c = normSymbol(symbol);
+    return INSTRUMENTS.find((p) => normSymbol(p.symbol) === c) || null;
   }
 
   function pipSizeForPair(symbol) {
@@ -59,11 +114,12 @@
   }
 
   /** Pip value per 1.00 standard lot, expressed in the pair's quote currency. */
-  function pipValuePerLotInQuoteCurrency(symbol) {
+  function pipValuePerLotInQuoteCurrency(symbol, contractSize) {
     const p = findPair(symbol);
     const pipSize = pipSizeForPair(symbol);
     if (!p || pipSize === null) return null;
-    return pipSize * p.contractSize;
+    const cs = isFiniteNumber(contractSize) && contractSize > 0 ? contractSize : p.contractSize;
+    return pipSize * cs;
   }
 
   /**
@@ -71,9 +127,9 @@
    * Returns { value, needsRate }. If quote === account currency, no conversion needed.
    * Otherwise requires exchangeRate = units of account currency per 1 unit of quote currency.
    */
-  function pipValuePerLotInAccountCurrency(symbol, accountCurrency, exchangeRate) {
+  function pipValuePerLotInAccountCurrency(symbol, accountCurrency, exchangeRate, contractSize) {
     const p = findPair(symbol);
-    const pipValueQuote = pipValuePerLotInQuoteCurrency(symbol);
+    const pipValueQuote = pipValuePerLotInQuoteCurrency(symbol, contractSize);
     if (!p || pipValueQuote === null) return { value: null, needsRate: false, error: "invalid_pair" };
     const acct = (accountCurrency || "").trim().toUpperCase();
     if (p.quote === acct) return { value: pipValueQuote, needsRate: false, error: null };
@@ -81,8 +137,22 @@
     return { value: pipValueQuote * exchangeRate, needsRate: false, error: null };
   }
 
+  /**
+   * For price-quoted instruments (crypto, stocks, silver): value of a 1.00 move in price for one lot,
+   * in the account currency. Needs an exchange rate when the account currency is not the quote currency.
+   */
+  function valuePerPriceUnitPerLot(symbol, accountCurrency, exchangeRate, contractSize) {
+    const p = findInstrument(symbol);
+    if (!p || p.stopMode !== "price") return { value: null, needsRate: false, error: "invalid_pair" };
+    const cs = isFiniteNumber(contractSize) && contractSize > 0 ? contractSize : p.contractSize;
+    const acct = (accountCurrency || "").trim().toUpperCase();
+    if (p.quote === acct) return { value: cs, needsRate: false, error: null };
+    if (!isFiniteNumber(exchangeRate) || exchangeRate <= 0) return { value: null, needsRate: true, error: null };
+    return { value: cs * exchangeRate, needsRate: false, error: null };
+  }
+
   // ---------- 1. Lot Size Calculator ----------
-  function computeLotSize({ accountBalance, riskPercent, stopLossPips, pipValuePerLot }) {
+  function computeLotSize({ accountBalance, riskPercent, stopLossPips, pipValuePerLot, contractSize, lotDecimals, unitsDecimals }) {
     if (!isFiniteNumber(accountBalance) || accountBalance <= 0) {
       return { ok: false, error: "balance" };
     }
@@ -99,12 +169,15 @@
     const riskPerLot = stopLossPips * pipValuePerLot;
     if (riskPerLot <= 0) return { ok: false, error: "pipValue" };
     const positionSizeLots = riskAmount / riskPerLot;
-    const units = positionSizeLots * 100000;
+    const cs = isFiniteNumber(contractSize) && contractSize > 0 ? contractSize : 100000;
+    const units = positionSizeLots * cs;
+    const ld = isFiniteNumber(lotDecimals) ? lotDecimals : 2;
+    const ud = isFiniteNumber(unitsDecimals) ? unitsDecimals : 0;
     return {
       ok: true,
       riskAmount: round(riskAmount, 2),
-      positionSizeLots: round(positionSizeLots, 2),
-      units: Math.round(units),
+      positionSizeLots: round(positionSizeLots, ld),
+      units: round(units, ud),
       pipValuePerLot: round(pipValuePerLot, 4),
     };
   }
@@ -169,7 +242,7 @@
   }
 
   const MFK = {
-    PAIRS, findPair, pipSizeForPair,
+    PAIRS, INSTRUMENTS, findPair, findInstrument, valuePerPriceUnitPerLot, pipSizeForPair,
     pipValuePerLotInQuoteCurrency, pipValuePerLotInAccountCurrency,
     computeLotSize, computeRisk, computeSessions, zonedHourMinute,
     toNumberOrNull, round, SESSIONS,
