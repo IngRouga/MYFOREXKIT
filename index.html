@@ -3,97 +3,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyForexKit — Smarter Tools for Forex Traders</title>
-<meta name="description" content="Calculate risk, size your trades, track global trading sessions and compare prop firms — free, no signup required.">
+<title>MyForexKit — Outils gratuits pour traders forex</title>
+<meta name="description" content="Calculateur de taille de lot, sessions de trading en direct et comparateur de prop firms. Gratuit, sans inscription.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body>
 
 <div id="mfk-header"></div>
 
-<section class="hero">
-  <div class="container hero-inner">
-    <span class="eyebrow" data-i18n="hero_eyebrow">Independent trading toolkit</span>
-    <h1><span data-i18n="hero_h1_1">Smarter tools</span> <span class="accent" data-i18n="hero_h1_2">for forex traders.</span></h1>
-    <p data-i18n="hero_sub">Calculate risk, size your trades, track global trading sessions and compare prop firms — all in one place.</p>
-    <div class="hero-ctas">
-      <a href="tools/index.html" class="btn btn-primary" data-i18n="hero_cta_primary">Explore Tools</a>
-      <a href="prop-firms/index.html" class="btn btn-secondary" data-i18n="hero_cta_secondary">Compare Prop Firms</a>
+<section class="h-hero">
+  <div class="h-glow a"></div><div class="h-glow b"></div>
+  <div class="container h-hero-grid">
+    <div>
+      <span class="eyebrow" data-i18n="h_eyebrow"></span>
+      <h1><span data-i18n="h_title_1"></span> <span class="grad" data-i18n="h_title_2"></span><span class="dim" data-i18n="h_title_3"></span></h1>
+      <p class="h-sub" data-i18n="h_sub"></p>
+      <div class="hero-ctas" style="justify-content:flex-start">
+        <a href="tools/index.html" class="btn btn-primary" data-i18n="hero_cta_primary"></a>
+        <a href="prop-firms/index.html" class="btn btn-secondary" data-i18n="hero_cta_secondary"></a>
+      </div>
+      <p class="h-trust" data-i18n="h_trust"></p>
     </div>
-
-    <div class="hero-preview">
-      <div class="preview-card">
-        <div class="pi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M4 6h10M4 18h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div class="pl" data-i18n="lot_title">Lot Size Calculator</div>
-        <div class="pv" data-i18n="preview_lot">Position size</div>
+    <div class="h-calc" id="hCalc">
+      <div class="h-calc-top"><b data-i18n="h_live_calc"></b><span class="h-live">LIVE</span></div>
+      <div class="h-fields">
+        <div><label data-i18n="h_balance"></label><input id="hBal" type="number" inputmode="decimal" value="10000" min="0"></div>
+        <div><label data-i18n="h_risk"></label><input id="hRisk" type="number" inputmode="decimal" value="1" step="0.25" min="0"></div>
+        <div><label data-i18n="h_pair"></label><select id="hPair"><option>EUR/USD</option><option>GBP/USD</option><option>AUD/USD</option><option>NZD/USD</option><option>XAU/USD</option></select></div>
+        <div><label data-i18n="h_sl"></label><input id="hSl" type="number" inputmode="decimal" value="20" min="0"></div>
       </div>
-      <div class="preview-card">
-        <div class="pi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2"/><path d="M12 8v4l3 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div class="pl" data-i18n="preview_risk">Risk per trade</div>
-        <div class="pv pos">0.75%</div>
+      <div class="h-err" id="hErr" role="alert"></div>
+      <div class="h-result">
+        <div><small data-i18n="h_res_risk"></small><strong id="hRiskAmt">—</strong></div>
+        <div class="big"><small data-i18n="h_res_lots"></small><strong id="hLots">—</strong></div>
       </div>
-      <div class="preview-card">
-        <div class="pi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2"/><path d="M12 7v5l4 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div class="pl" data-i18n="sessions_title">Trading Sessions</div>
-        <div class="pv" data-i18n="preview_session">London · NY overlap</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="reveal">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-i18n="tools_eyebrow">Free tools</span>
-      <h2 data-i18n="tools_h2">Essential tools. Nothing you don't need.</h2>
-    </div>
-    <div class="tools-grid-3">
-      <div class="tool-feature-card">
-        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M4 6h10M4 18h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <h3 data-i18n="lot_title">Lot Size Calculator</h3>
-        <p data-i18n="lot_desc">Calculate position size based on account balance, risk and stop loss.</p>
-        <a href="tools/lot-size-calculator/index.html" class="btn btn-secondary" data-i18n="lot_cta">Calculate Lot Size</a>
-      </div>
-      <div class="tool-feature-card">
-        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2"/><path d="M12 8v4l3 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <h3 data-i18n="risk_title">Risk Calculator</h3>
-        <p data-i18n="risk_desc">Know exactly how much money you're risking before entering a trade.</p>
-        <a href="tools/risk-calculator/index.html" class="btn btn-secondary" data-i18n="risk_cta">Calculate Risk</a>
-      </div>
-      <div class="tool-feature-card">
-        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2"/><path d="M12 7v5l4 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <h3 data-i18n="sessions_title">Trading Sessions</h3>
-        <p data-i18n="sessions_desc">See which major forex sessions are open in real time.</p>
-        <a href="tools/trading-sessions/index.html" class="btn btn-secondary" data-i18n="sessions_cta">View Sessions</a>
-      </div>
+      <a class="h-calc-link" href="tools/lot-size-calculator/index.html" data-i18n="h_res_open"></a>
     </div>
   </div>
 </section>
 
-<section class="reveal">
+<section class="h-sessions">
   <div class="container">
-    <div class="final-cta">
-      <h2 data-i18n="final_h2">Trade with better tools.</h2>
-      <div class="final-cta-btns">
-        <a href="tools/index.html" class="btn btn-white" data-i18n="hero_cta_primary">Explore Tools</a>
-        <a href="prop-firms/index.html" class="btn btn-ghost" data-i18n="hero_cta_secondary">Compare Prop Firms</a>
-      </div>
+    <div class="h-sess-card">
+      <div class="h-sess-head"><b data-i18n="h_sessions_title"></b><span class="h-clock" id="hClock"></span><span class="h-overlap" id="hOverlap"></span></div>
+      <div class="h-sess-grid" id="hSess"></div>
+    </div>
+  </div>
+</section>
+
+<section class="h-sec">
+  <div class="container">
+    <div class="section-head rv"><span class="eyebrow" data-i18n="tools_eyebrow"></span><h2 data-i18n="h_tools_h2"></h2><p data-i18n="h_tools_sub"></p></div>
+    <div class="h-tools">
+      <a class="h-tool rv" href="tools/lot-size-calculator/index.html">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M4 6h10M4 18h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="lot_title"></h3><p data-i18n="lot_desc"></p><span class="go"><span data-i18n="lot_cta"></span> →</span>
+      </a>
+      <a class="h-tool rv" href="tools/risk-calculator/index.html">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#fff" stroke-width="2"/><path d="M12 8v4l3 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="risk_title"></h3><p data-i18n="risk_desc"></p><span class="go"><span data-i18n="risk_cta"></span> →</span>
+      </a>
+      <a class="h-tool rv" href="tools/trading-sessions/index.html">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="2"/><path d="M12 7v5l4 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="sessions_title"></h3><p data-i18n="sessions_desc"></p><span class="go"><span data-i18n="sessions_cta"></span> →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="h-sec">
+  <div class="container">
+    <div class="section-head rv"><span class="eyebrow" data-i18n="h_step_eyebrow"></span><h2 data-i18n="h_step_h2"></h2></div>
+    <div class="h-steps">
+      <div class="h-step rv"><h3 data-i18n="h_s1_t"></h3><p data-i18n="h_s1_d"></p></div>
+      <div class="h-step rv"><h3 data-i18n="h_s2_t"></h3><p data-i18n="h_s2_d"></p></div>
+      <div class="h-step rv"><h3 data-i18n="h_s3_t"></h3><p data-i18n="h_s3_d"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="h-sec h-final">
+  <div class="container">
+    <div class="h-pf rv">
+      <div><h2 data-i18n="h_pf_h2"></h2><p data-i18n="h_pf_sub"></p></div>
+      <a href="prop-firms/index.html" class="btn btn-primary" data-i18n="h_pf_cta"></a>
     </div>
   </div>
 </section>
 
 <div id="mfk-footer"></div>
 
+<script src="js/calculations.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/components.js"></script>
 <script>
   MFKComponents.mount("./");
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
-  },{threshold:0.12});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  const $ = (id) => document.getElementById(id), T = (k) => MFKi18n.t(k);
+  const loc = () => (MFKi18n.getLang() === "fr" ? "fr-FR" : "en-US");
+  function calc() {
+    const bal = parseFloat($("hBal").value), risk = parseFloat($("hRisk").value), sl = parseFloat($("hSl").value);
+    const pv = MFK.pipValuePerLotInAccountCurrency($("hPair").value, "USD");
+    const r = MFK.computeLotSize({ accountBalance: bal, riskPercent: risk, stopLossPips: sl, pipValuePerLot: pv.value });
+    $("hErr").textContent = "";
+    if (!r.ok) { $("hRiskAmt").textContent = "—"; $("hLots").textContent = "—"; return; }
+    $("hRiskAmt").textContent = r.riskAmount.toLocaleString(loc(), { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" });
+    $("hLots").textContent = r.positionSizeLots.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  ["hBal", "hRisk", "hSl", "hPair"].forEach((id) => $(id).addEventListener("input", calc));
+  calc();
+  function dur(m) { const h = Math.floor(m / 60); return (h ? h + T("h_unit_h") + " " : "") + (m % 60) + T("h_unit_m"); }
+  function tick() {
+    const now = new Date(), fr = MFKi18n.getLang() === "fr";
+    const ses = MFK.computeSessions(now);
+    $("hSess").innerHTML = ses.map((s) => {
+      const total = (s.closeHour - s.openHour) * 60;
+      const pct = s.isOpen ? Math.round(100 * (1 - s.minutesToNextEvent / total)) : 0;
+      return `<div class="h-s ${s.isOpen ? "open" : ""}"><div class="n">${fr ? s.nameFr : s.name}</div>
+        <span class="st">${s.isOpen ? T("h_open") : T("h_closed")}</span>
+        <div class="t">${s.isOpen ? T("h_closes_in") : T("h_opens_in")} ${dur(s.minutesToNextEvent)}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    }).join("");
+    const on = ses.find((s) => s.key === "london").isOpen && ses.find((s) => s.key === "newyork").isOpen;
+    $("hOverlap").className = "h-overlap" + (on ? " on" : "");
+    $("hOverlap").textContent = on ? T("h_overlap") : T("h_overlap_off");
+    $("hClock").textContent = now.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · UTC " + now.toISOString().slice(11, 19);
+  }
+  tick(); setInterval(tick, 1000);
+  document.addEventListener("click", () => setTimeout(() => { calc(); tick(); }, 0));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll(".rv").forEach((el) => io.observe(el));
 </script>
 </body>
 </html>
