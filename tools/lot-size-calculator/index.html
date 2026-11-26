@@ -47,6 +47,7 @@
         <div class="field">
           <label for="pair" data-i18n="field_instrument">Instrument</label>
           <div id="picker-root"></div>
+          <div class="pair-price" id="pair-price" style="display:none;"></div>
           <div class="field-error" id="err-pair"></div>
         </div>
         <div class="field">
@@ -85,7 +86,7 @@
 
 <div id="mfk-footer"></div>
 <script src="../../js/calculations.js?v=2"></script>
-<script src="../../js/i18n.js?v=3"></script>
+<script src="../../js/i18n.js?v=4"></script>
 <script src="../../js/instrument-picker.js"></script>
 <script src="../../js/fx-rates.js"></script>
 <script src="../../js/auth.js"></script>
@@ -128,6 +129,7 @@ function syncInstrument(){
   contractNote.style.display = (inst && !forex) ? 'block' : 'none';
   if(inst && !forex && !contractInput.value) contractInput.value = inst.contractSize;
   setLabel('stop-hint', isPrice ? 'field_stop_price_hint' : 'field_stoploss_hint');
+  showPairPrice(inst);
   const need = !!inst && inst.quote !== acct;
   rateField.style.display = 'none';
   if(!need){ rateAuto.style.display = 'none'; rateInput.value = ''; rateKey = ''; return; }
@@ -137,6 +139,20 @@ function syncInstrument(){
   loadRate(inst.quote, acct);
 }
 let rateKey = '';
+const pairPriceEl = document.getElementById('pair-price');
+let pairPriceFor = '';
+function showPairPrice(inst){
+  if(!inst || inst.type !== 'forex'){ pairPriceEl.style.display = 'none'; pairPriceFor = ''; return; }
+  if(inst.symbol === pairPriceFor) return;
+  pairPriceFor = inst.symbol;
+  const b = inst.symbol.split('/')[0], q = inst.quote, sym = inst.symbol;
+  pairPriceEl.style.display = 'block'; pairPriceEl.textContent = t('rate_loading');
+  MFKFx.getRate(b, q).then(function(r){
+    if(pairPriceFor !== sym) return;
+    pairPriceEl.textContent = t('pair_price').replace('{pair}', sym)
+      .replace('{price}', r.rate.toFixed(q === 'JPY' ? 3 : 5)).replace('{date}', r.date || '');
+  }).catch(function(){ if(pairPriceFor === sym) pairPriceEl.style.display = 'none'; });
+}
 const rateAuto = document.getElementById('rate-auto');
 const rateAutoText = document.getElementById('rate-auto-text');
 document.getElementById('rate-edit').addEventListener('click', function(){ rateField.style.display = 'block'; rateInput.focus(); });
